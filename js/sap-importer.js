@@ -20,7 +20,7 @@ const SapImporter = (() => {
   const ENTRADA_TYPES  = new Set(["101"]);
   const ANULACIO_SORTS = new Set(["602"]);
   const ANULACIO_ENT   = new Set(["102"]);
-  const MAGATZEM_PRINCIPAL = "1010";
+  const MAGATZEMS = new Set(["1010", "101X"]);
 
   // ══════════════════════════════════════════════════════════════
   //  LECTURA D'EXCEL
@@ -99,10 +99,10 @@ const SapImporter = (() => {
         claseMovim:  String(r[15] || "").trim(),
         uom:         String(r[17] || "").trim(),
       }))
-      .filter(r => r.material && r.almacen === MAGATZEM_PRINCIPAL);
+      .filter(r => r.material && MAGATZEMS.has(r.almacen));
 
     _status.mb51 = _mb51Rows.length > 0;
-    console.log(`MB51: ${_mb51Rows.length} files carregades (magatzem ${MAGATZEM_PRINCIPAL})`);
+    console.log(`MB51: ${_mb51Rows.length} files carregades (magatzems: ${[...MAGATZEMS].join(", ")})`);
     return _mb51Rows.length;
   };
 
@@ -129,10 +129,10 @@ const SapImporter = (() => {
         uom:       String(r[8] || "").trim(),
         stock:     parseFloat(String(r[9]).replace(",", ".")) || 0,
       }))
-      .filter(r => r.material && r.almacen === MAGATZEM_PRINCIPAL && r.stock > 0);
+      .filter(r => r.material && MAGATZEMS.has(r.almacen) && r.stock > 0);
 
     _status.mb52 = _mb52Rows.length > 0;
-    console.log(`MB52: ${_mb52Rows.length} files carregades (magatzem ${MAGATZEM_PRINCIPAL})`);
+    console.log(`MB52: ${_mb52Rows.length} files carregades (magatzems: ${[...MAGATZEMS].join(", ")})`);
     return _mb52Rows.length;
   };
 
