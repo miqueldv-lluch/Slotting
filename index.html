@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sistema de Slotting Intel·ligent per a Magatzem de Distribució d'Aromes i Fragàncies">
+  <title>Magatzem KPI — Slotting</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SHELL / HEADER
+       ═══════════════════════════════════════════════════════ -->
+  <header class="app-shell" id="appShell">
+    <div class="app-shell-logo">
+      <div class="logo-icon">📦</div>
+      <h1>Magatzem KPI</h1>
+      <span class="subtitle">Sistema Integral de Gestió</span>
+    </div>
+    <div class="app-shell-meta">
+      <span class="shell-clock" id="shellClock"></span>
+      <span id="shellDate"></span>
+      <div class="shell-status">
+        <span class="status-dot"></span>
+        <span>Demo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════
+       TAB NAVIGATION
+       ═══════════════════════════════════════════════════════ -->
+  <nav class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="tabEntrada">
+      <span class="tab-icon">📦</span> Entrada + Slotting
+    </button>
+    <button class="tab-btn" data-tab="tabClassificacio">
+      <span class="tab-icon">📊</span> Classificació ABC/XYZ
+    </button>
+    <button class="tab-btn" data-tab="tabHeatmap">
+      <span class="tab-icon">🗺️</span> Mapa Magatzem
+    </button>
+    <button class="tab-btn" data-tab="tabConfig">
+      <span class="tab-icon">⚙️</span> Configuració
+    </button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════════════════
+       MAIN CONTENT
+       ═══════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ─── TAB 1: ENTRADA + SLOTTING ─── -->
+    <div class="tab-panel active" id="tabEntrada">
+
+      <!-- Secció 1A: KPI Overview -->
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 1A — Resum de Slotting</h2>
+        </div>
+        <div class="card-body">
+          <div class="kpi-grid">
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statTotalSku">—</div>
+              <div class="kpi-label">SKUs Classificats</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statOccupancy">—</div>
+              <div class="kpi-label">Ocupació Magatzem</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statFreeBins">—</div>
+              <div class="kpi-label">Ubicacions Lliures</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statAdrCount">—</div>
+              <div class="kpi-label">Productes ADR</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statAvgPicks">—</div>
+              <div class="kpi-label">Picks/Dia (Mitjana)</div>
+            </div>
+            <div class="kpi-tile">
+              <div class="kpi-value" id="statTempCtrl">—</div>
+              <div class="kpi-label">Temp. Controlada</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secció 1B: Cerca i Recomanació -->
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 1B — 🎯 Ubicació Recomanada (Slotting)</h2>
+        </div>
+        <div class="card-body">
+          <div class="search-container">
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input 
+                type="text" 
+                class="search-input" 
+                id="materialSearch" 
+                placeholder="Cercar material per codi o descripció... (ex: vainilla, 100001, lavanda)"
+                autocomplete="off"
+              >
+            </div>
+            <div class="search-results" id="searchResults"></div>
+          </div>
+
+          <div id="recommendationSection" style="margin-top: 16px;"></div>
+        </div>
+      </div>
+
+      <!-- Secció 1C: Mini Heatmap -->
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 1C — Distribució ABC</h2>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <h4 style="margin-bottom: 12px; color: var(--text-secondary); font-size: 0.85rem;">Classificació ABC (per volum de picks)</h4>
+              <div id="abcChart"></div>
+            </div>
+            <div>
+              <h4 style="margin-bottom: 12px; color: var(--text-secondary); font-size: 0.85rem;">Matriu ABC/XYZ</h4>
+              <div id="matrixChart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── TAB 2: CLASSIFICACIÓ ABC/XYZ ─── -->
+    <div class="tab-panel" id="tabClassificacio">
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 2A — Taula de Classificació Completa</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="table-wrapper">
+            <table class="data-table" id="classificationTable">
+              <thead>
+                <tr>
+                  <th>Codi</th>
+                  <th>Descripció</th>
+                  <th>ABC</th>
+                  <th>XYZ</th>
+                  <th>Classe</th>
+                  <th style="text-align:right">Picks/Any</th>
+                  <th style="text-align:right">Picks/Dia</th>
+                  <th>Zona</th>
+                  <th>Ubicació Recomanada</th>
+                  <th>ADR</th>
+                </tr>
+              </thead>
+              <tbody id="classificationBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── TAB 3: HEATMAP ─── -->
+    <div class="tab-panel" id="tabHeatmap">
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 3A — Mapa del Magatzem (Heatmap de Velocitat)</h2>
+        </div>
+        <div class="card-body" style="padding: 0;">
+          <div class="heatmap-container">
+            <canvas id="warehouseCanvas"></canvas>
+          </div>
+          <div class="heatmap-legend">
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #E53935;"></span>
+              Alta rotació
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #FB8C00;"></span>
+              Mitja rotació
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #43A047;"></span>
+              Baixa rotació
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #F5F5F5; border: 1px solid #ddd;"></span>
+              Lliure
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot" style="background: #FF5722; border-radius: 50%;"></span>
+              ADR
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="heatmapTooltip"></div>
+    </div>
+
+    <!-- ─── TAB 4: CONFIGURACIÓ ─── -->
+    <div class="tab-panel" id="tabConfig">
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 4A — Paràmetres de Slotting</h2>
+        </div>
+        <div class="card-body">
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="cfgThresholdA">Llindar ABC — Classe A (% de picks acumulats)</label>
+              <input type="number" id="cfgThresholdA" value="80" min="50" max="95" step="5">
+            </div>
+            <div class="config-field">
+              <label for="cfgThresholdB">Llindar ABC — Classe A+B (% de picks acumulats)</label>
+              <input type="number" id="cfgThresholdB" value="95" min="70" max="99" step="1">
+            </div>
+            <div class="config-field">
+              <label for="cfgPriority">Prioritat d'assignació</label>
+              <select id="cfgPriority">
+                <option value="distance" selected>Minimitzar distància</option>
+                <option value="grouping">Agrupar per família</option>
+                <option value="balanced">Equilibrat</option>
+              </select>
+            </div>
+            <div class="config-field">
+              <label for="cfgUpdateFreq">Freqüència de recàlcul</label>
+              <select id="cfgUpdateFreq">
+                <option value="weekly">Setmanal</option>
+                <option value="monthly" selected>Mensual</option>
+                <option value="quarterly">Trimestral</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top: 24px;">
+            <button class="btn btn-primary" id="btnRecalculate">
+              🔄 Recalcular Slotting
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 4B — Importar Dades SAP (Excel)</h2>
+        </div>
+        <div class="card-body">
+
+          <div id="importStatus" style="margin-bottom: 16px;"></div>
+
+          <div class="config-grid">
+            <div class="config-field">
+              <label for="fileMB51">Moviments — MB51 <span style="color:var(--error,#e53935)">*</span></label>
+              <input type="file" id="fileMB51" accept=".xlsx">
+              <small style="color:var(--text-secondary);font-size:0.78rem;">
+                Export MB51 filtrat per Almacén 1010. Columnes necessàries: Material (1), Text breu (2), Almacén (4), Fecha contabiliz. (6), Cantidad (9), Clase movimiento (16).
+              </small>
+            </div>
+            <div class="config-field">
+              <label for="fileMB52">Stock actual — MB52</label>
+              <input type="file" id="fileMB52" accept=".xlsx">
+              <small style="color:var(--text-secondary);font-size:0.78rem;">
+                Export MB52 filtrat per Almacén 1010. Columnes: Material (1), Almacén (3), Unidad medida base (9), Libre utilización (10).
+              </small>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; display:flex; gap:12px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btnImportSAP">
+              📥 Importar i Recalcular
+            </button>
+            <button class="btn btn-ghost" id="btnUseSample">
+              🔄 Tornar a dades demo
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><span class="accent-bar"></span> 4C — Zones del Magatzem</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Zona</th>
+                  <th>Nom</th>
+                  <th>Passadissos</th>
+                  <th>Tipus</th>
+                  <th>Temp. Controlada</th>
+                  <th>Ubicacions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-a">A</span></td>
+                  <td>Gold — Alta Rotació</td>
+                  <td>01, 02</td>
+                  <td>Convencional</td>
+                  <td>No</td>
+                  <td>160</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-b">B</span></td>
+                  <td>Silver — Mitja Rotació</td>
+                  <td>03, 04, 05</td>
+                  <td>Convencional</td>
+                  <td>No</td>
+                  <td>240</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-c">C</span></td>
+                  <td>Bronze — Baixa Rotació</td>
+                  <td>06, 07</td>
+                  <td>Convencional</td>
+                  <td>No</td>
+                  <td>160</td>
+                </tr>
+                <tr>
+                  <td><span class="temp-tag">❄️ F</span></td>
+                  <td>Fresc — Temperatura Controlada</td>
+                  <td>08</td>
+                  <td>Cambra</td>
+                  <td>Sí</td>
+                  <td>80</td>
+                </tr>
+                <tr>
+                  <td><span class="tag">T</span></td>
+                  <td>Terra — IBCs i Palets</td>
+                  <td>T1, T2</td>
+                  <td>Terra</td>
+                  <td>No</td>
+                  <td>20</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════════════════════ -->
+  <footer class="app-footer">
+    <span>📦 Magatzem KPI v1.0 — Mòdul Slotting</span>
+    <span id="footerStatus">
+      <span class="status-dot" style="display:inline-block; width:6px; height:6px;"></span>
+      Demo — Dades simulades
+    </span>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SCRIPTS
+       ═══════════════════════════════════════════════════════ -->
+  <script src="js/xlsx.min.js"></script>
+  <script src="js/sample-data.js"></script>
+  <script src="js/sap-importer.js"></script>
+  <script src="js/slotting-engine.js"></script>
+  <script src="js/slotting-heatmap.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Clock update -->
+  <script>
+    (function updateClock() {
+      const now = new Date();
+      const clock = document.getElementById('shellClock');
+      const dateEl = document.getElementById('shellDate');
+      if (clock) clock.textContent = now.toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString('ca-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+      }
+      setTimeout(updateClock, 1000);
+    })();
+  </script>
+
+</body>
+</html>

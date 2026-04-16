@@ -1,0 +1,51 @@
+name: Deploy Slotting
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Crear tag de versió
+        id: version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          LATEST=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/tags" | \
+            python3 -c "import sys,json; t=json.load(sys.stdin); print(t[0]['name'] if t else 'v0.0.0')")
+
+          MAJOR=$(echo $LATEST | cut -d. -f1 | tr -d 'v')
+          MINOR=$(echo $LATEST | cut -d. -f2)
+          PATCH=$(echo $LATEST | cut -d. -f3)
+          NEW_VERSION="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+
+          curl -s -X POST \
+            -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"ref\":\"refs/tags/${NEW_VERSION}\",\"sha\":\"${{ github.sha }}\"}" \
+            "https://api.github.com/repos/${{ github.repository }}/git/refs"
+
+          echo "version=$NEW_VERSION" >> $GITHUB_OUTPUT
+          echo "Nova versió: $NEW_VERSION"
+
+      - name: Deploy
+        run: |
+          cd /home/podentregas/slotting
+          git pull origin main
+          DEPLOY_DATE=$(date '+%d/%m/%Y %H:%M')
+          echo "{\"version\":\"${{ steps.version.outputs.version }}\",\"date\":\"$DEPLOY_DATE\"}" > version.json
+          echo "✅ Deploy completat! Versió: ${{ steps.version.outputs.version }}"

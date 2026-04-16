@@ -1,0 +1,21 @@
+# Fitxers SAP (dades reals — no pujar al repo)
+*.xlsx
+*.xls
+*.csv
+
+# Fitxers de sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fitxers de treball locals
+*.tmp
+*.bak
+*.log
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# Context intern
+CLAUDE_CODE_CONTEXT.md
